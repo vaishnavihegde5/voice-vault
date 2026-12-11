@@ -1,34 +1,84 @@
 # Voice Vault
 
-**A dark, browser-based voice workspace for capturing and searching spoken notes.**
+> A dark, local-first workspace for capturing, organizing, and querying spoken notes.
 
-Voice Vault lets you start and stop live transcription from a single microphone control, save sessions to a local recording library, and search each transcript through source-cited retrieval.
+**Live demo:** [voice-vault-lyart.vercel.app](https://voice-vault-lyart.vercel.app/) · **Deployment:** Vercel · **Runtime:** Next.js
 
-## Highlights
+## Overview
 
-- Single-tap start/stop transcription in supported browsers
-- Dark, responsive recording workspace with animated waveform and timer
-- Local recording library backed by browser storage
-- Draft saving and deletion
-- Citation-first retrieval that surfaces the most relevant transcript moments
+Voice Vault turns supported-browser speech recognition into editable transcript sessions. Users start or stop transcription from the microphone control, save or delete sessions, revisit them in a local Library, and query transcript content through citation-first retrieval.
 
-## Quick start
+## Key features
+
+- Single-control start and stop transcription
+- Dark responsive recording workspace with timer and recording state
+- Editable transcripts with save and delete actions
+- Local Library backed by browser storage
+- Source-oriented “Ask the Transcript” retrieval
+- No account, database, or server-side transcript storage in the current web app
+
+## Architecture and retrieval model
+
+```text
+Web Speech API -> editable transcript -> localStorage sessions -> lexical retrieval -> cited source snippets
+```
+
+The deployed web app contains no trained ML model. Its RAG-inspired retrieval splits transcript content into source moments, ranks them against question terms, and returns the best supporting evidence. `rag.py` is a separate learning reference.
+
+## Workflow
+
+1. Select the microphone to start speech recognition in a supported browser.
+2. Stop it to finalize the editable transcript.
+3. Save the session to the local Library or delete the draft.
+4. Ask a question; Voice Vault ranks relevant source snippets.
+
+## Evaluation and insights
+
+There is no fixed accuracy metric: transcription quality comes from the browser’s speech-recognition implementation and varies by browser, language, microphone, and environment. Retrieval is source-cited to favor reviewable evidence over unsupported answers. Chrome generally offers the strongest Web Speech API support.
+
+## Tech stack
+
+Next.js 15 · React 19 · Web Speech API · localStorage · Lucide React · Vercel
+
+## Repository structure
+
+```text
+app/                 # Next.js interface and local retrieval UI
+rag.py               # Python retrieval learning reference
+transcribe.py        # Python transcription learning reference
+privacy.py           # Python privacy utility reference
+```
+
+## Installation and setup
 
 ```bash
+git clone https://github.com/vaishnavihegde5/voice-vault.git
+cd voice-vault
 npm install
 npm run dev
 ```
 
-Live transcription uses the browser Web Speech API, which is best supported in Chrome. You can always paste and edit a transcript manually.
+Open `http://localhost:3000`. Build with `npm run build`, then run `npm start`.
 
-## Output
+## Inference API reference
 
-Saved sessions remain in the browser's local storage and can be reopened through the top-right Library.
+The deployed app has no server inference API; it uses browser APIs and client functions.
 
-## Retrieval
+| Client capability | Input | Output |
+| --- | --- | --- |
+| Web Speech API | Microphone audio | Interim and final transcript text |
+| Session save | Title and transcript | Local Library record |
+| Ask the Transcript | Question and saved text | Ranked source snippets |
 
-“Ask the Transcript” performs local, citation-first keyword retrieval: it ranks transcript lines against your question and shows the best source moments. This makes every answer reviewable rather than inventing unsupported claims.
+## Docker deployment
+
+```bash
+docker build -t voice-vault .
+docker run --rm -p 3000:3000 voice-vault
+```
+
+Open `http://localhost:3000`. Visitors must grant microphone permission and browser support may vary.
 
 ## License
 
-MIT
+Licensed under the [MIT License](LICENSE).
