@@ -20,7 +20,9 @@ Voice Vault turns supported-browser speech recognition into editable transcript 
 ## Architecture and retrieval model
 
 ```text
-Web Speech API -> editable transcript -> localStorage sessions -> lexical retrieval -> cited source snippets
+┌────────────┐ → ┌────────────┐ → ┌─────────┐ → ┌───────────┐
+│ Microphone │   │ Transcript │   │ Library │   │ Ask + cites │
+└────────────┘   └────────────┘   └─────────┘   └───────────┘
 ```
 
 The deployed web app contains no trained ML model. Its RAG-inspired retrieval splits transcript content into source moments, ranks them against question terms, and returns the best supporting evidence. `rag.py` is a separate learning reference.
